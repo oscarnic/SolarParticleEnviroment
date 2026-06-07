@@ -11,8 +11,8 @@ body{overflow:hidden;background:#01020a;font-family:-apple-system,BlinkMacSystem
 #c{position:fixed;inset:0}
 #webcam{position:fixed;bottom:20px;right:20px;width:150px;height:112px;object-fit:cover;border-radius:8px;border:2px solid var(--accent);transform:scaleX(-1);background:#000;z-index:10}
 
-/* Unified Left Sidebar Column Stack */
-.brand-container {position:fixed;top:20px;left:20px;z-index:10;display:flex;flex-direction:column;gap:10px;width:260px;max-height:calc(100vh - 40px);overflow-y:auto;padding-right:4px}
+/* Unified Left Sidebar Column Stack - MODIFIED: Made wider to prevent multi-line labels */
+.brand-container {position:fixed;top:20px;left:20px;z-index:10;display:flex;flex-direction:column;gap:10px;width:315px;max-height:calc(100vh - 40px);overflow-y:auto;padding-right:4px}
 .brand-container::-webkit-scrollbar {width:0px}
 
 .main-title-box {background:var(--bg);backdrop-filter:blur(16px);padding:14px 18px;border-radius:14px;border:1px solid rgba(255,255,255,0.06);box-shadow:0 8px 32px rgba(0,0,0,0.6)}
@@ -37,9 +37,14 @@ option{background:#090d1a}
 
 /* Re-engineered Panel Data Card */
 .datacard {background:var(--bg);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.06);border-radius:14px;padding:16px;box-shadow:0 8px 32px rgba(0,0,0,0.6);display:none;position:relative;transition:border-color 0.3s ease, box-shadow 0.3s ease}
-.dc-header {display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:6px}
-.dc-name {font-size:16px;font-weight:700;letter-spacing:0.5px}
-.dc-type {font-size:10px;text-transform:uppercase;color:var(--text-muted);letter-spacing:1px}
+
+/* MODIFIED: Implemented clear space separation split using flexbox */
+.dc-header {display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:8px;gap:12px}
+.dc-name {font-size:16px;font-weight:700;letter-spacing:0.5px;white-space:nowrap}
+
+/* MODIFIED: Explicit right alignment rule declaration */
+.dc-type {font-size:10px;text-transform:uppercase;color:var(--text-muted);letter-spacing:1px;text-align:right;white-space:nowrap}
+
 .dc-section {margin-bottom:10px}
 .dc-label {font-size:9px;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.8px;margin-bottom:2px}
 .dc-val {font-size:12px;color:#f0f4f8;line-height:1.4}
@@ -49,8 +54,8 @@ option{background:#090d1a}
 .btn-unit {display:inline-block;margin-top:4px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#fff;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;transition:all 0.15s ease}
 .btn-unit:hover {background:rgba(255,255,255,0.15);border-color:var(--accent)}
 
-/* Vector line dynamic targeting pivot anchor */
-#card-anchor {position:fixed;left:280px;z-index:15;pointer-events:none;width:1px;height:1px}
+/* Vector line dynamic targeting pivot anchor - MODIFIED: Shifted coordinate line track start rightward */
+#card-anchor {position:fixed;left:335px;z-index:15;pointer-events:none;width:1px;height:1px}
 
 .tr{position:fixed;top:20px;right:20px;z-index:10;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .button-row{display:flex;gap:8px}
@@ -229,11 +234,11 @@ function diskPts(n, r0, r1) {
 
 function updatePetrovaLineGeometry() {
   if (!petrovaPointsMesh) return;
-  const venusPivot = pivots.find((p, idx) => PLANETS[idx].isVenus);
-  if (!venusPivot) return;
+  const VenusPivot = pivots.find((p, idx) => PLANETS[idx].isVenus);
+  if (!VenusPivot) return;
 
   const venusPos = new THREE.Vector3();
-  venusPivot.getWorldPosition(venusPos);
+  VenusPivot.getWorldPosition(venusPos);
   const sunPos = new THREE.Vector3(0,0,0); 
   const pCount = 120; 
   const positions = new Float32Array(pCount * 3);
@@ -272,26 +277,23 @@ function makePoints(arr, color, size, opacity) {
   return pts;
 }
 
-// Custom star brightness engine loops
 function updateStarTwinkle() {
   if (!starsMesh || !starPhases || !starColors) return;
   const time = Date.now() * 0.0022;
   const colorAttr = starsMesh.geometry.attributes.color;
   
   for (let i = 0; i < STAR_N; i++) {
-    // Generate asymmetric waves using unique star offsets
     const phase = starPhases[i];
-    let twinkle = 0.42 + 0.58 * Math.sin(time + phase) * Math.cos(time * 0.7 + phase * 0.5);
+    let twinkle = 0.65 + 0.35 * Math.sin(time + phase) * Math.cos(time * 0.7 + phase * 0.5);
     
-    // Create random stark dimming steps every few cycles
     if (Math.sin(time * 0.15 + phase) > 0.88) {
-      twinkle *= 0.15;
+      twinkle *= 0.45;
     }
 
     const baseIdx = i * 3;
     colorAttr.array[baseIdx]     = twinkle; 
     colorAttr.array[baseIdx + 1] = twinkle; 
-    colorAttr.array[baseIdx + 2] = twinkle * 1.08; 
+    colorAttr.array[baseIdx + 2] = twinkle; 
   }
   colorAttr.needsUpdate = true;
 }
@@ -357,7 +359,6 @@ function init() {
     sPos[i*3+1] = r * Math.cos(ph);
     sPos[i*3+2] = r * Math.sin(ph) * Math.sin(th);
 
-    // Setup random initialization constants
     starPhases[i] = Math.random() * 500.0;
     starColors[i*3] = 1.0;
     starColors[i*3+1] = 1.0;
@@ -368,7 +369,7 @@ function init() {
   sGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
   
   starsMesh = new THREE.Points(sGeo, new THREE.PointsMaterial({
-    size: 2.2, vertexColors: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false
+    size: 3.8, vertexColors: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false
   }));
   scene.add(starsMesh);
 
@@ -377,6 +378,12 @@ function init() {
 
   asteroidBeltMesh = makePoints(diskPts(1800, 2.2 * AU_SCALE, 3.8 * AU_SCALE), 0x6688aa, 0.22, 0.25);
   root.add(asteroidBeltMesh);
+
+  const petrovaGeo = new THREE.BufferGeometry();
+  petrovaPointsMesh = new THREE.Points(petrovaGeo, new THREE.PointsMaterial({
+    size: 0.18, color: 0xff2222, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  root.add(petrovaPointsMesh);
 
   const sphereGeom = new THREE.SphereGeometry(1, 16, 16);
 
@@ -440,12 +447,12 @@ function init() {
       pivot.add(solidMoon);
       allSolidMeshes.push(solidMoon);
 
-      pivot.add(new THREE.Line(orbitLinePts(moonOrb), new THREE.LineBasicMaterial({ color: 0x2277cc, transparent: true, opacity: 0.22 })));
+      pivot.add(new THREE.Line(orbitLinePts(moonOrb), new THREE.LineBasicMaterial({ color: 0x88aacc, transparent: true, opacity: 0.25 })));
       moonPivot = pivot;
     }
 
     if (orbitR > 0) {
-      const line = new THREE.Line(orbitLinePts(orbitR), new THREE.LineBasicMaterial({ color: 0x113355, transparent: true, opacity: 0.38 }));
+      const line = new THREE.Line(orbitLinePts(orbitR), new THREE.LineBasicMaterial({ color: 0x88aacc, transparent: true, opacity: 0.45 }));
       line.name = 'orbit_' + pi;
       root.add(line);
       orbitLineObjs.push({ line, pi });
@@ -611,7 +618,6 @@ function animate() {
     if(petrovaPointsMesh) petrovaPointsMesh.visible = false;
   }
 
-  // Update background star field intensities asynchronously
   updateStarTwinkle();
 
   drawCardIndicatorLine();
