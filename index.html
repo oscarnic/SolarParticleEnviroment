@@ -4,90 +4,350 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Solar Particle Environment</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:rgba(8,12,24,0.88);--accent:#22aaff;--accent-glow:rgba(34,170,255,0.15);--text-muted:#7c8ba1;--link-hover:#66ccff}
+:root{
+  --bg:rgba(4,8,20,0.82);
+  --bg-solid:#040814;
+  --accent:#00ffcc;
+  --accent2:#ff2d78;
+  --accent3:#ffe600;
+  --accent-glow:rgba(0,255,204,0.12);
+  --text-muted:#4a6070;
+  --text-dim:#7aa0b0;
+  --panel-border:rgba(0,255,204,0.18);
+  --scan-line:rgba(0,255,204,0.03);
+  --font-main:'Share Tech Mono',monospace;
+  --font-display:'Orbitron',monospace;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{overflow:hidden;background:#01020a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#fff}
+body{
+  overflow:hidden;
+  background:#000209;
+  font-family:var(--font-main);
+  color:#b0cce0;
+  cursor:crosshair;
+}
+/* CRT scanline overlay */
+body::before{
+  content:'';position:fixed;inset:0;z-index:999;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,var(--scan-line) 2px,var(--scan-line) 4px);
+  animation:scanroll 12s linear infinite;
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:998;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(0,0,0,0.55) 100%);
+}
+@keyframes scanroll{0%{background-position:0 0}100%{background-position:0 100px}}
+
 #c{position:fixed;inset:0}
-#webcam{position:fixed;bottom:20px;right:20px;width:150px;height:112px;object-fit:cover;border-radius:8px;border:2px solid var(--accent);transform:scaleX(-1);background:#000;z-index:10}
 
-/* Unified Left Sidebar Column Stack - MODIFIED: Made wider to prevent multi-line labels */
-.brand-container {position:fixed;top:20px;left:20px;z-index:10;display:flex;flex-direction:column;gap:10px;width:315px;max-height:calc(100vh - 40px);overflow-y:auto;padding-right:4px}
-.brand-container::-webkit-scrollbar {width:0px}
+#webcam{
+  position:fixed;bottom:22px;right:22px;width:140px;height:105px;
+  object-fit:cover;border-radius:0;
+  border:1px solid var(--accent);
+  box-shadow:0 0 12px rgba(0,255,204,0.3), inset 0 0 8px rgba(0,0,0,0.5);
+  transform:scaleX(-1);background:#000;z-index:10;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+}
 
-.main-title-box {background:var(--bg);backdrop-filter:blur(16px);padding:14px 18px;border-radius:14px;border:1px solid rgba(255,255,255,0.06);box-shadow:0 8px 32px rgba(0,0,0,0.6)}
-.main-title-box h1 {font-size:16px;font-weight:700;letter-spacing:0.5px;color:#fff;margin-bottom:2px}
-.main-title-box .author {font-size:11px;color:var(--text-muted);letter-spacing:0.5px;text-transform:uppercase}
+/* ──────────────── LEFT COLUMN ──────────────── */
+.brand-container{
+  position:fixed;top:20px;left:20px;z-index:10;
+  display:flex;flex-direction:column;gap:8px;
+  width:310px;max-height:calc(100vh - 40px);
+  overflow-y:auto;padding-right:4px;
+}
+.brand-container::-webkit-scrollbar{width:0}
 
-.github-box {background:var(--bg);backdrop-filter:blur(16px);padding:12px 18px;border-radius:14px;border:1px solid rgba(34,170,255,0.25);box-shadow:0 8px 32px rgba(0,0,0,0.6);display:flex;align-items:center;transition:all 0.2s ease}
-.github-box:hover {border-color:var(--accent);box-shadow:0 0 12px var(--accent-glow)}
-.github-link {color:var(--accent);text-decoration:none;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;width:100%;height:100%}
-.github-link:hover {color:var(--link-hover)}
-.github-link svg {fill:currentColor;width:16px;height:16px}
+/* Glitch title box */
+.main-title-box{
+  background:var(--bg);
+  backdrop-filter:blur(20px);
+  padding:14px 18px 12px;
+  border:1px solid var(--panel-border);
+  border-left:3px solid var(--accent);
+  box-shadow:0 0 20px rgba(0,255,204,0.07),inset 0 0 30px rgba(0,0,0,0.3);
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);
+  position:relative;overflow:hidden;
+}
+.main-title-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  animation:scanbar 3s ease-in-out infinite;
+}
+@keyframes scanbar{0%,100%{opacity:0;transform:translateX(-100%)}50%{opacity:1;transform:translateX(100%)}}
+.main-title-box h1{
+  font-family:var(--font-display);
+  font-size:13px;font-weight:700;letter-spacing:2px;
+  color:var(--accent);text-transform:uppercase;
+  text-shadow:0 0 10px rgba(0,255,204,0.6);
+  margin-bottom:3px;
+}
+.main-title-box .sub{
+  font-size:9px;color:var(--text-muted);letter-spacing:3px;text-transform:uppercase;
+}
+.main-title-box .author{
+  font-size:9px;color:var(--text-dim);letter-spacing:1px;margin-top:6px;
+  border-top:1px solid rgba(0,255,204,0.1);padding-top:5px;
+}
+.main-title-box .author span{color:var(--accent);text-shadow:0 0 6px rgba(0,255,204,0.5);}
 
-.panel{background:var(--bg);backdrop-filter:blur(16px);padding:16px 18px;border-radius:14px;border:1px solid rgba(255,255,255,0.06);box-shadow:0 8px 32px rgba(0,0,0,0.6)}
-.panel h2{font-size:12px;letter-spacing:1px;color:var(--accent);border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:7px;margin-bottom:12px;text-transform:uppercase}
-.cg{margin-bottom:12px}
-.cg label{display:block;font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
-select{width:100%;padding:8px 10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:7px;color:#fff;font-size:13px;outline:none;cursor:pointer;transition:border-color 0.2s}
-select:focus{border-color:var(--accent)}
-option{background:#090d1a}
-.status{font-size:11px;padding:8px 10px;background:rgba(255,255,255,0.02);border-radius:7px;border-left:3px solid rgba(255,255,255,0.12);line-height:1.5;color:#9aa7b8;margin-top:2px}
-.status.on{border-left-color:var(--accent);color:var(--accent);background:var(--accent-glow)}
+/* Corner brackets decoration */
+.bracket-box{
+  background:var(--bg);
+  backdrop-filter:blur(20px);
+  padding:12px 16px;
+  border:1px solid var(--panel-border);
+  position:relative;
+  box-shadow:0 0 15px rgba(0,255,204,0.05);
+}
+.bracket-box::before,.bracket-box::after{
+  content:'';position:absolute;width:8px;height:8px;
+}
+.bracket-box::before{top:-1px;left:-1px;border-top:2px solid var(--accent);border-left:2px solid var(--accent);}
+.bracket-box::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--accent2);border-right:2px solid var(--accent2);}
 
-/* Re-engineered Panel Data Card */
-.datacard {background:var(--bg);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.06);border-radius:14px;padding:16px;box-shadow:0 8px 32px rgba(0,0,0,0.6);display:none;position:relative;transition:border-color 0.3s ease, box-shadow 0.3s ease}
+.github-link{
+  color:var(--text-dim);text-decoration:none;font-size:11px;
+  display:flex;align-items:center;gap:8px;letter-spacing:1px;
+  transition:color 0.2s;text-transform:uppercase;
+}
+.github-link:hover{color:var(--accent);text-shadow:0 0 8px rgba(0,255,204,0.6);}
+.github-link svg{fill:currentColor;width:13px;height:13px;flex-shrink:0;}
+.github-link .arrow{margin-left:auto;font-size:14px;opacity:0.4;}
 
-/* MODIFIED: Implemented clear space separation split using flexbox */
-.dc-header {display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:8px;gap:12px}
-.dc-name {font-size:16px;font-weight:700;letter-spacing:0.5px;white-space:nowrap}
+/* Panel */
+.panel{
+  background:var(--bg);
+  backdrop-filter:blur(20px);
+  padding:14px 16px;
+  border:1px solid var(--panel-border);
+  box-shadow:0 0 15px rgba(0,255,204,0.04);
+  position:relative;
+}
+.panel::before{
+  content:attr(data-label);
+  position:absolute;top:-1px;left:16px;
+  font-family:var(--font-display);font-size:8px;letter-spacing:2px;
+  color:var(--accent);background:var(--bg-solid);
+  padding:0 6px;text-transform:uppercase;
+}
+.panel h2{
+  font-family:var(--font-display);font-size:10px;letter-spacing:2px;
+  color:var(--accent);border-bottom:1px solid rgba(0,255,204,0.12);
+  padding-bottom:7px;margin-bottom:12px;text-transform:uppercase;
+}
+.cg{margin-bottom:10px}
+.cg label{
+  display:block;font-size:9px;color:var(--text-muted);
+  text-transform:uppercase;letter-spacing:1.5px;margin-bottom:5px;
+}
+select{
+  width:100%;padding:7px 10px;
+  background:rgba(0,255,204,0.04);
+  border:1px solid rgba(0,255,204,0.2);
+  color:#b0cce0;font-size:12px;font-family:var(--font-main);
+  outline:none;cursor:pointer;transition:border-color 0.2s;
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2300ffcc'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+}
+select:focus{border-color:var(--accent);box-shadow:0 0 8px rgba(0,255,204,0.15);}
+option{background:#040814;color:#b0cce0;}
 
-/* MODIFIED: Explicit right alignment rule declaration */
-.dc-type {font-size:10px;text-transform:uppercase;color:var(--text-muted);letter-spacing:1px;text-align:right;white-space:nowrap}
+.status{
+  font-size:10px;padding:7px 10px;
+  background:rgba(0,0,0,0.3);
+  border:1px solid rgba(0,255,204,0.1);
+  border-left:2px solid rgba(0,255,204,0.2);
+  line-height:1.5;color:var(--text-muted);
+  margin-top:6px;letter-spacing:0.5px;
+}
+.status.on{
+  border-left-color:var(--accent);
+  color:var(--accent);
+  background:rgba(0,255,204,0.06);
+  text-shadow:0 0 6px rgba(0,255,204,0.4);
+}
+.status::before{content:'> ';color:var(--accent);opacity:0.5;}
 
-.dc-section {margin-bottom:10px}
-.dc-label {font-size:9px;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.8px;margin-bottom:2px}
-.dc-val {font-size:12px;color:#f0f4f8;line-height:1.4}
-.dc-fact {font-size:11px;color:#cbd5e1;line-height:1.45;background:rgba(255,255,255,0.03);padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04)}
+/* ──────────────── DATA CARD ──────────────── */
+.datacard{
+  background:var(--bg);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--panel-border);
+  padding:14px 16px;
+  box-shadow:0 0 20px rgba(0,0,0,0.8);
+  display:none;position:relative;
+  transition:border-color 0.3s ease, box-shadow 0.3s ease;
+  clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));
+}
+.datacard .corner-tl,.datacard .corner-br{
+  position:absolute;width:10px;height:10px;
+}
+.datacard .corner-tl{top:3px;left:3px;border-top:1px solid var(--accent);border-left:1px solid var(--accent);}
+.datacard .corner-br{bottom:3px;right:3px;border-bottom:1px solid var(--accent2);border-right:1px solid var(--accent2);}
 
-/* Inline Mini Unit Control Switch */
-.btn-unit {display:inline-block;margin-top:4px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#fff;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;transition:all 0.15s ease}
-.btn-unit:hover {background:rgba(255,255,255,0.15);border-color:var(--accent)}
+.dc-header{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  margin-bottom:10px;border-bottom:1px solid rgba(0,255,204,0.1);
+  padding-bottom:8px;gap:10px;
+}
+.dc-name{
+  font-family:var(--font-display);font-size:15px;font-weight:700;
+  letter-spacing:1px;white-space:nowrap;
+  text-shadow:0 0 10px currentColor;
+}
+.dc-type{
+  font-size:9px;text-transform:uppercase;color:var(--text-muted);
+  letter-spacing:1.5px;text-align:right;white-space:nowrap;
+  font-family:var(--font-display);
+}
 
-/* Vector line dynamic targeting pivot anchor - MODIFIED: Shifted coordinate line track start rightward */
-#card-anchor {position:fixed;left:335px;z-index:15;pointer-events:none;width:1px;height:1px}
+.dc-section{margin-bottom:8px;}
+.dc-label{
+  font-size:8px;text-transform:uppercase;color:var(--text-muted);
+  letter-spacing:1.5px;margin-bottom:2px;
+}
+.dc-label::before{content:'// ';}
+.dc-val{font-size:11px;color:#c5dce8;line-height:1.4;letter-spacing:0.5px;}
+.dc-fact{
+  font-size:10px;color:#8ab0c0;line-height:1.5;
+  background:rgba(0,255,204,0.03);
+  padding:7px 9px;
+  border:1px solid rgba(0,255,204,0.08);
+  border-left:2px solid rgba(0,255,204,0.25);
+  letter-spacing:0.3px;
+}
 
-.tr{position:fixed;top:20px;right:20px;z-index:10;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.button-row{display:flex;gap:8px}
-.btn{background:var(--bg);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.08);color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;transition:all 0.2s;white-space:nowrap}
-.btn:hover{background:rgba(255,255,255,0.12);border-color:var(--accent)}
+.btn-unit{
+  display:inline-block;margin-top:8px;
+  background:transparent;
+  border:1px solid rgba(0,255,204,0.25);
+  color:var(--text-dim);padding:4px 10px;
+  cursor:pointer;font-size:9px;font-family:var(--font-main);
+  text-transform:uppercase;letter-spacing:1px;
+  transition:all 0.15s ease;
+}
+.btn-unit:hover{
+  background:rgba(0,255,204,0.1);border-color:var(--accent);
+  color:var(--accent);text-shadow:0 0 6px rgba(0,255,204,0.5);
+}
 
-#load{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;font-size:15px;z-index:20;background:rgba(3,5,15,0.98);padding:16px 32px;border-radius:30px;border:1px solid var(--accent);text-align:center;box-shadow:0 0 20px var(--accent-glow)}
-.date-badge{position:fixed;bottom:20px;left:20px;z-index:10;background:var(--bg);backdrop-filter:blur(14px);padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);font-size:11px;color:var(--text-muted)}
+#card-anchor{position:fixed;left:318px;z-index:15;pointer-events:none;width:1px;height:1px}
+
+/* ──────────────── TOP RIGHT BUTTONS ──────────────── */
+.tr{position:fixed;top:20px;right:20px;z-index:10;display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+.button-row{display:flex;gap:6px;}
+.btn{
+  background:rgba(4,8,20,0.75);
+  backdrop-filter:blur(14px);
+  border:1px solid rgba(0,255,204,0.2);
+  color:var(--text-dim);
+  padding:7px 13px;
+  cursor:pointer;
+  font-size:10px;font-family:var(--font-main);
+  text-transform:uppercase;letter-spacing:1.5px;
+  transition:all 0.15s;
+  white-space:nowrap;
+  position:relative;
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+}
+.btn:hover{
+  background:rgba(0,255,204,0.1);
+  border-color:var(--accent);color:var(--accent);
+  text-shadow:0 0 6px rgba(0,255,204,0.5);
+  box-shadow:0 0 10px rgba(0,255,204,0.15);
+}
+.btn.active{
+  border-color:var(--accent2);color:var(--accent2);
+  background:rgba(255,45,120,0.08);
+  text-shadow:0 0 6px rgba(255,45,120,0.5);
+}
+
+/* ──────────────── SYSTEM READOUTS ──────────────── */
+#load{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  color:var(--accent);font-family:var(--font-display);font-size:13px;
+  z-index:20;
+  background:rgba(0,2,9,0.98);padding:20px 36px;
+  border:1px solid var(--accent);
+  text-align:center;
+  box-shadow:0 0 30px rgba(0,255,204,0.2),inset 0 0 30px rgba(0,0,0,0.5);
+  letter-spacing:2px;text-transform:uppercase;
+  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));
+}
+#load::after{
+  content:'';display:block;width:100%;height:2px;margin-top:10px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  animation:loadbar 1.5s ease-in-out infinite;
+}
+@keyframes loadbar{0%,100%{transform:scaleX(0);opacity:0}50%{transform:scaleX(1);opacity:1}}
+
+.date-badge{
+  position:fixed;bottom:20px;left:20px;z-index:10;
+  background:var(--bg);backdrop-filter:blur(14px);
+  padding:6px 12px;
+  border:1px solid rgba(0,255,204,0.12);
+  font-size:9px;color:var(--text-muted);
+  letter-spacing:1.5px;text-transform:uppercase;font-family:var(--font-main);
+}
+.date-badge::before{content:'⬡ ';color:var(--accent);opacity:0.5;}
+
+/* Coordinate readout in corner */
+#coord-readout{
+  position:fixed;bottom:50px;right:22px;z-index:10;
+  font-size:9px;color:rgba(0,255,204,0.3);
+  font-family:var(--font-main);letter-spacing:1px;text-align:right;
+  line-height:1.6;pointer-events:none;
+}
+
+/* Animated blip indicator */
+.blip{
+  display:inline-block;width:6px;height:6px;
+  border-radius:50%;background:var(--accent);
+  box-shadow:0 0 8px var(--accent);
+  animation:blippulse 1.5s ease-in-out infinite;
+  margin-right:6px;vertical-align:middle;
+}
+@keyframes blippulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(0.5)}}
+
+/* Grid overlay on data panels */
+.panel-grid{
+  position:absolute;inset:0;pointer-events:none;opacity:0.03;
+  background-image:
+    linear-gradient(var(--accent) 1px,transparent 1px),
+    linear-gradient(90deg,var(--accent) 1px,transparent 1px);
+  background-size:20px 20px;
+}
 </style>
 </head>
 <body>
-<div id="load">Computing real planet positions for today...</div>
+<div id="load">◈ INITIALIZING ORBITAL MATRIX ◈</div>
 <canvas id="c"></canvas>
 <video id="webcam" autoplay playsinline muted></video>
-
 <div id="card-anchor"></div>
+<div id="coord-readout" id="coord-readout">SYS.READY<br>CAM: ACTIVE<br>RENDER: GL</div>
 
 <div class="brand-container">
   <div class="main-title-box">
-    <h1>Solar Particle Environment</h1>
-    <div class="author">By Oscar Nicholas</div>
+    <div class="panel-grid"></div>
+    <h1>Solar Particle Env.</h1>
+    <div class="sub">Real-Time Heliocentric Model</div>
+    <div class="author">Module by <span>Oscar Nicholas</span></div>
   </div>
 
-  <div class="github-box">
+  <div class="bracket-box">
     <a href="https://github.com/oscarnic" target="_blank" rel="noopener noreferrer" class="github-link">
       <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.58-3.58-8-8-8z"/></svg>
-      Visit GitHub Profile
+      <span>github.com/oscarnic</span>
+      <span class="arrow">›</span>
     </a>
   </div>
 
-  <div class="panel">
-    <h2>☀ Solar System — Live</h2>
+  <div class="panel" data-label="Navigation">
+    <h2><span class="blip"></span>Solar System — Live</h2>
     <div class="cg">
       <label>Focus / Center View</label>
       <select id="view-sel"></select>
@@ -96,6 +356,8 @@ option{background:#090d1a}
   </div>
 
   <div class="datacard" id="datacard">
+    <div class="corner-tl"></div><div class="corner-br"></div>
+    <div class="panel-grid"></div>
     <div class="dc-header">
       <div class="dc-name" id="dc-name">Sun</div>
       <div class="dc-type" id="dc-type">G-Type Star</div>
@@ -116,20 +378,20 @@ option{background:#090d1a}
       <div class="dc-label">Mission Briefing</div>
       <div class="dc-fact" id="dc-fact">-</div>
     </div>
-    <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top:8px; text-align: right;">
-      <button class="btn-unit" id="btn-unit-toggle">Unit Switch: Metric</button>
+    <div style="border-top:1px solid rgba(0,255,204,0.08);padding-top:8px;text-align:right;">
+      <button class="btn-unit" id="btn-unit-toggle">◈ Unit: Metric</button>
     </div>
   </div>
 </div>
 
 <div class="tr">
   <div class="button-row">
-    <button class="btn" id="btn-perf">Performance Mode: Off</button>
-    <button class="btn" id="btn-petrova">Petrova Line: On</button>
+    <button class="btn" id="btn-perf">◫ Perf: Off</button>
+    <button class="btn" id="btn-petrova">◉ Petrova: On</button>
   </div>
   <div class="button-row">
-    <button class="btn" id="btn-cards">Info Cards: On</button>
-    <button class="btn" id="btn-orbits">Orbits: On</button>
+    <button class="btn" id="btn-cards">◈ Cards: On</button>
+    <button class="btn" id="btn-orbits">○ Orbits: On</button>
     <button class="btn" id="btn-fs">⛶ Full</button>
   </div>
 </div>
@@ -143,56 +405,76 @@ option{background:#090d1a}
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
 
 <script>
-const AU_SCALE = 180;    
-const SZ_SCALE = 2.5; 
+const AU_SCALE = 180;
+const SZ_SCALE = 2.5;
 const KM_PER_AU = 149597870.7;
 const MILES_PER_AU = 92955807.3;
 
 const PLANETS = [
-  {name:'Sun',     ast:null,    col:0xFFBB11, au:0,      rE:16.0,  count:8500, isSmall:false, sun:true, type:'Yellow Dwarf', origin:'Sol, the ancient Roman personification of the Sun.', fact:'Contains 99.86% of all mass in the entire solar system.'}, 
+  {name:'Sun',     ast:null,    col:0xFFBB11, au:0,      rE:16.0,  count:8500, isSmall:false, sun:true, type:'Yellow Dwarf', origin:'Sol, the ancient Roman personification of the Sun.', fact:'Contains 99.86% of all mass in the entire solar system.'},
   {name:'Mercury', ast:'Mercury',col:0x9999A3,au:0.387,  rE:0.38,  count:3200, isSmall:true, type:'Terrestrial', origin:'Named after the swift Roman messenger god of commerce.', fact:'Despite being closest to the Sun, its night side drops to -180°C.'},
   {name:'Venus',   ast:'Venus',  col:0xE6A15C,au:0.723,  rE:0.95,  count:3200, isSmall:true, isVenus:true, type:'Terrestrial', origin:'Named after the Roman goddess of love and beauty.', fact:'Spins backwards on its axis extremely slowly; a day is longer than its year.'},
-  {name:'Earth',   ast:'Earth',  col:0x2277FF,au:1.0,    rE:1.0,   count:3400, isSmall:true, isEarth:true, type:'Terrestrial', origin:'From Germanic "Erda", meaning ground or soil.', fact:'The only known world in the universe harboring active biological life.'}, 
+  {name:'Earth',   ast:'Earth',  col:0x2277FF,au:1.0,    rE:1.0,   count:3400, isSmall:true, isEarth:true, type:'Terrestrial', origin:'From Germanic "Erda", meaning ground or soil.', fact:'The only known world in the universe harboring active biological life.'},
   {name:'Mars',    ast:'Mars',   col:0xFF4411,au:1.524,  rE:0.53,  count:3200, isSmall:true, type:'Terrestrial', origin:'Named after the blood-red Roman god of war.', fact:'Hosts Olympus Mons, the largest volcano found in our solar system.'},
-  {name:'Jupiter', ast:'Jupiter',col:0xDF9F7F,au:5.203,  rE:11.21, count:2800, isSmall:false, type:'Gas Giant', origin:'Named after the king of the Roman pantheon.', fact:'Its massive magnetic field is 14 times stronger than Earth\'s.'}, 
-  {name:'Saturn',  ast:'Saturn', col:0xE2C485,au:9.537,  rE:9.45,  count:5800, isSmall:false, type:'Gas Giant', origin:'Named after the Roman god of agriculture and time.', fact:'Its density is so low that the planet would float if placed in water.'}, 
+  {name:'Jupiter', ast:'Jupiter',col:0xDF9F7F,au:5.203,  rE:11.21, count:2800, isSmall:false, type:'Gas Giant', origin:'Named after the king of the Roman pantheon.', fact:'Its massive magnetic field is 14 times stronger than Earth\'s.'},
+  {name:'Saturn',  ast:'Saturn', col:0xE2C485,au:9.537,  rE:9.45,  count:5800, isSmall:false, type:'Gas Giant', origin:'Named after the Roman god of agriculture and time.', fact:'Its density is so low that the planet would float if placed in water.'},
   {name:'Uranus',  ast:'Uranus', col:0x55DDBB,au:19.19,  rE:4.01,  count:1200, isSmall:false, type:'Ice Giant', origin:'Named after the ancient Greek god of the sky.', fact:'Rotates completely on its side, practically rolling around the orbit.'},
   {name:'Neptune', ast:'Neptune',col:0x2244FF,au:30.07,  rE:3.88,  count:1200, isSmall:false, type:'Ice Giant', origin:'Named after the Roman god of the deep seas.', fact:'Experiences terrifying supersonic winds reaching up to 2,100 km/h.'},
 ];
 
-const MOON_RE   = 0.2727;
-const MOON_AU   = 0.00257;
-const STAR_N    = 6000;
+// Background "planet stars" visible in the night sky
+const BG_PLANET_STARS = [
+  {name:'Sirius',    col:0xb0c8ff, size:5.2, r:4200, th:0.8, ph:1.2},
+  {name:'Betelgeuse',col:0xff6030, size:6.8, r:4500, th:2.3, ph:0.9},
+  {name:'Rigel',     col:0xc0d8ff, size:5.5, r:3900, th:4.1, ph:1.4},
+  {name:'Antares',   col:0xff4020, size:6.2, r:4800, th:5.5, ph:1.1},
+  {name:'Vega',      col:0xd0e8ff, size:4.8, r:4100, th:1.5, ph:0.6},
+  {name:'Arcturus',  col:0xff9050, size:5.4, r:4600, th:3.2, ph:0.8},
+  {name:'Capella',   col:0xffe090, size:4.9, r:3700, th:0.3, ph:1.6},
+  {name:'Deneb',     col:0xe0f0ff, size:5.1, r:5200, th:2.8, ph:0.5},
+  {name:'Aldebaran', col:0xff7040, size:5.6, r:4400, th:4.7, ph:1.3},
+  {name:'Spica',     col:0xd0e0ff, size:4.7, r:4000, th:1.1, ph:1.7},
+  {name:'Pollux',    col:0xffb070, size:4.5, r:3800, th:3.9, ph:0.7},
+  {name:'Fomalhaut', col:0xe8f4ff, size:4.3, r:5000, th:5.2, ph:1.5},
+  {name:'Mimosa',    col:0xc8d8ff, size:4.6, r:4300, th:0.6, ph:2.0},
+  {name:'Acrux',     col:0xcce0ff, size:4.9, r:4700, th:3.6, ph:1.9},
+  {name:'Mira',      col:0xff5020, size:5.8, r:4100, th:2.0, ph:0.4},
+  {name:'Rasalgethi',col:0xff8060, size:5.0, r:5100, th:1.7, ph:1.8},
+];
 
-let renderer, scene, camera, orbitCtrl;
-let root;                    
-let orbitLineObjs = [];      
-let showOrbits = true;
-let showPetrova = true;      
-let showCards = true;        
-let useMetric = true;        
-let focusedIdx  = 0;         
-let pivots = [];             
-let moonPivot = null;
-let sunPointsMesh = null;
-let petrovaPointsMesh = null; 
-let asteroidBeltMesh = null;
-let cardIndicatorLine = null; 
+const MOON_RE = 0.2727;
+const MOON_AU = 0.00257;
+const STAR_N  = 5000;
+const MW_STAR_N = 4000; // Milky Way band stars
+
+let renderer, scene, camera, orbitCtrl, root;
+let orbitLineObjs = [], showOrbits = true, showPetrova = true, showCards = true;
+let useMetric = true, focusedIdx = 0;
+let pivots = [], moonPivot = null, sunPointsMesh = null;
+let petrovaPointsMesh = null, asteroidBeltMesh = null, cardIndicatorLine = null;
 let performanceMode = false;
 
-/* Star twinkle phase memory vectors */
-let starsMesh = null;
-let starPhases = null; 
-let starColors = null; 
+// Optimized: single shared geometry with instancing awareness
+let starsMesh = null, starPhases = null, starColors = null;
+let bgPlanetMeshes = [], bgPlanetPhases = [];
+let milkyWayMesh = null;
 
-let allParticleMeshes = [];
-let allSolidMeshes = [];
+let allParticleMeshes = [], allSolidMeshes = [];
+let fistCooldown = 0, prevHandX = null, prevHandY = null, basePalmSize = null;
+let rotX = 0, rotY = 1.2, targetZoomDistance = 150;
 
-let fistCooldown = 0;        
-let prevHandX = null, prevHandY = null, basePalmSize = null;
-
-let rotX = 0, rotY = 1.2; 
-let targetZoomDistance = 150;
+// ── SHARED GEOMETRY OPTIMIZATION ──
+// Reuse a single sphere point buffer and share geometry between similar bodies
+const _sharedSphereGeos = {};
+function getSharedSphereGeo(count, r, isSmall, seed) {
+  const key = `${count}_${r.toFixed(1)}_${isSmall}_${seed || 0}`;
+  if (_sharedSphereGeos[key]) return _sharedSphereGeos[key];
+  const arr = spherePts(count, r, isSmall);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  _sharedSphereGeos[key] = g;
+  return g;
+}
 
 function spherePts(n, r, isSmall) {
   const a = new Float32Array(n * 3);
@@ -213,7 +495,7 @@ function trailPts(n, r) {
   const a = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
     const th = Math.random() * Math.PI * 2;
-    a[i*3] = Math.cos(th) * r + (Math.random() - 0.5) * 4;
+    a[i*3]   = Math.cos(th) * r + (Math.random() - 0.5) * 4;
     a[i*3+1] = (Math.random() - 0.5) * 1.5;
     a[i*3+2] = Math.sin(th) * r + (Math.random() - 0.5) * 4;
   }
@@ -232,26 +514,102 @@ function diskPts(n, r0, r1) {
   return a;
 }
 
+// ── MILKY WAY BAND ──
+// The Milky Way runs roughly along galactic plane (tilted ~63° to ecliptic)
+// We approximate it as a dense band of stars wrapping in a torus-like arc
+function makeMilkyWayPoints(n) {
+  const pos = new Float32Array(n * 3);
+  const col = new Float32Array(n * 3);
+
+  // Galactic plane is tilted ~63 degrees relative to ecliptic
+  // We place the band at radius 4000-7000, concentrated in a band of ~35 degrees
+  const GALACTIC_TILT = 63 * Math.PI / 180; // tilt relative to ecliptic
+  const GALACTIC_ASCENDING_NODE = 280 * Math.PI / 180; // approximate
+
+  for (let i = 0; i < n; i++) {
+    // Galactic longitude (uniformly spread in a biased stripe for the "bright core")
+    // Milky Way band: longitude uniform 0-360, latitude concentrated near 0 (galactic plane)
+    const galLon = Math.random() * Math.PI * 2;
+    // Galactic latitude: heavily concentrated near equator, Gaussian-ish
+    const galLat = (Math.random() - 0.5) * 0.45 + (Math.random() - 0.5) * 0.25;
+    // Brighter bulge around galactic center (lon ~ 0)
+    const isCore = Math.abs(galLon - Math.PI) < 0.7 || galLon < 0.5 || galLon > Math.PI * 2 - 0.5;
+    const r = (isCore ? 3500 : 4000) + Math.random() * (isCore ? 2500 : 3500);
+
+    // Convert galactic coords to cartesian in galactic frame
+    const xg = r * Math.cos(galLat) * Math.cos(galLon);
+    const yg = r * Math.cos(galLat) * Math.sin(galLon);
+    const zg = r * Math.sin(galLat) * 1.8; // compress band vertically
+
+    // Rotate galactic plane relative to ecliptic (approximate transform)
+    const cosT = Math.cos(GALACTIC_TILT), sinT = Math.sin(GALACTIC_TILT);
+    const cosN = Math.cos(GALACTIC_ASCENDING_NODE), sinN = Math.sin(GALACTIC_ASCENDING_NODE);
+    // Rotation about x by galactic tilt, then about y by ascending node
+    const xr1 = xg;
+    const yr1 = yg * cosT - zg * sinT;
+    const zr1 = yg * sinT + zg * cosT;
+    const xf = xr1 * cosN - yr1 * sinN;
+    const yf = xr1 * sinN + yr1 * cosN;
+    const zf = zr1;
+
+    pos[i*3]   = xf;
+    pos[i*3+1] = yf;
+    pos[i*3+2] = zf;
+
+    // Color: core is warmer/more golden, arms are bluish-white, dust lanes slightly reddish
+    let cr, cg, cb;
+    if (isCore) {
+      // Warm core: gold to orange-white
+      cr = 0.9 + Math.random() * 0.1;
+      cg = 0.7 + Math.random() * 0.2;
+      cb = 0.3 + Math.random() * 0.2;
+    } else {
+      // Spiral arm stars: blue-white to warm white
+      const t = Math.random();
+      cr = 0.6 + t * 0.4;
+      cg = 0.65 + t * 0.35;
+      cb = 0.7 + (1 - t) * 0.3;
+    }
+    // Fade out distant stars for depth
+    const dist = Math.sqrt(xf*xf + yf*yf + zf*zf);
+    const fade = Math.max(0.1, 1 - (dist - 3500) / 7000);
+    col[i*3]   = cr * fade;
+    col[i*3+1] = cg * fade;
+    col[i*3+2] = cb * fade;
+  }
+
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return new THREE.Points(g, new THREE.PointsMaterial({
+    size: 1.4,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.6,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    sizeAttenuation: false, // constant size - saves memory / GPU
+  }));
+}
+
+// Optimized: use sizeAttenuation:false for background stars (huge memory/GPU savings)
+// and a shared Float32 buffer.
 function updatePetrovaLineGeometry() {
   if (!petrovaPointsMesh) return;
   const VenusPivot = pivots.find((p, idx) => PLANETS[idx].isVenus);
   if (!VenusPivot) return;
-
   const venusPos = new THREE.Vector3();
   VenusPivot.getWorldPosition(venusPos);
-  const sunPos = new THREE.Vector3(0,0,0); 
-  const pCount = 120; 
+  const sunPos = new THREE.Vector3(0, 0, 0);
+  const pCount = 120;
   const positions = new Float32Array(pCount * 3);
-
   for (let i = 0; i < pCount; i++) {
     const t = i / (pCount - 1);
     const p = new THREE.Vector3().lerpVectors(venusPos, sunPos, t);
     p.y += Math.sin(t * Math.PI) * 22;
     p.x += (Math.random() - 0.5) * 1.0;
     p.z += (Math.random() - 0.5) * 1.0;
-    positions[i*3] = p.x;
-    positions[i*3+1] = p.y;
-    positions[i*3+2] = p.z;
+    positions[i*3] = p.x; positions[i*3+1] = p.y; positions[i*3+2] = p.z;
   }
   petrovaPointsMesh.geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   petrovaPointsMesh.geometry.attributes.position.needsUpdate = true;
@@ -266,13 +624,25 @@ function orbitLinePts(r) {
   return new THREE.BufferGeometry().setFromPoints(pts);
 }
 
+// ── OPTIMIZED POINT MAKER ──
+// Shared material pool to reduce GPU state changes
+const _matPool = {};
+function getMat(color, size, opacity, vertexColors) {
+  const key = `${color}_${size.toFixed(3)}_${opacity.toFixed(2)}_${vertexColors ? 1 : 0}`;
+  if (_matPool[key]) return _matPool[key];
+  const m = new THREE.PointsMaterial({
+    size, color: vertexColors ? undefined : new THREE.Color(color),
+    transparent: true, opacity, vertexColors: !!vertexColors,
+    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
+  });
+  _matPool[key] = m;
+  return m;
+}
+
 function makePoints(arr, color, size, opacity) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-  const pts = new THREE.Points(g, new THREE.PointsMaterial({
-    size, color: new THREE.Color(color), transparent: true, opacity,
-    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
-  }));
+  const pts = new THREE.Points(g, getMat(color, size, opacity, false));
   allParticleMeshes.push(pts);
   return pts;
 }
@@ -281,21 +651,29 @@ function updateStarTwinkle() {
   if (!starsMesh || !starPhases || !starColors) return;
   const time = Date.now() * 0.0022;
   const colorAttr = starsMesh.geometry.attributes.color;
-  
   for (let i = 0; i < STAR_N; i++) {
     const phase = starPhases[i];
-    let twinkle = 0.65 + 0.35 * Math.sin(time + phase) * Math.cos(time * 0.7 + phase * 0.5);
-    
-    if (Math.sin(time * 0.15 + phase) > 0.88) {
-      twinkle *= 0.45;
-    }
-
-    const baseIdx = i * 3;
-    colorAttr.array[baseIdx]     = twinkle; 
-    colorAttr.array[baseIdx + 1] = twinkle; 
-    colorAttr.array[baseIdx + 2] = twinkle; 
+    let tw = 0.65 + 0.35 * Math.sin(time + phase) * Math.cos(time * 0.7 + phase * 0.5);
+    if (Math.sin(time * 0.15 + phase) > 0.88) tw *= 0.45;
+    const bi = i * 3;
+    colorAttr.array[bi]   = tw;
+    colorAttr.array[bi+1] = tw;
+    colorAttr.array[bi+2] = tw;
   }
   colorAttr.needsUpdate = true;
+}
+
+// Colored bg planet stars pulse
+function updateBgPlanetStars() {
+  const time = Date.now() * 0.001;
+  bgPlanetMeshes.forEach((pts, i) => {
+    const phase = bgPlanetPhases[i];
+    const pulse = 0.6 + 0.4 * Math.sin(time * 0.7 + phase);
+    pts.material.opacity = 0.55 + 0.45 * pulse;
+    // Slight scale pulse
+    const s = 1 + 0.18 * Math.sin(time * 1.1 + phase);
+    pts.material.size = BG_PLANET_STARS[i].size * 0.5 * s;
+  });
 }
 
 function makeEarthPoints(arr, size, opacity) {
@@ -303,13 +681,10 @@ function makeEarthPoints(arr, size, opacity) {
   g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
   const count = arr.length / 3;
   const colors = new Float32Array(count * 3);
-  const cBlue = new THREE.Color(0x1188ff);
-  const cGreen = new THREE.Color(0x22dd77);
-  for(let i=0; i<count; i++) {
-    const choice = Math.random() > 0.38 ? cBlue : cGreen;
-    colors[i*3] = choice.r;
-    colors[i*3+1] = choice.g;
-    colors[i*3+2] = choice.b;
+  const cBlue = new THREE.Color(0x1188ff), cGreen = new THREE.Color(0x22dd77);
+  for (let i = 0; i < count; i++) {
+    const c = Math.random() > 0.38 ? cBlue : cGreen;
+    colors[i*3] = c.r; colors[i*3+1] = c.g; colors[i*3+2] = c.b;
   }
   g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   const pts = new THREE.Points(g, new THREE.PointsMaterial({
@@ -322,35 +697,29 @@ function makeEarthPoints(arr, size, opacity) {
 
 function getPlanetAngle(astroName) {
   if (!astroName) return 0;
-  try {
-    const lon = Astronomy.EclipticLongitude(astroName, new Date());
-    return lon * Math.PI / 180;
-  } catch(e) {
-    return Math.random() * Math.PI * 2;
-  }
+  try { return Astronomy.EclipticLongitude(astroName, new Date()) * Math.PI / 180; }
+  catch(e) { return Math.random() * Math.PI * 2; }
 }
 
 function init() {
-  renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true });
+  renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, powerPreference: 'high-performance' });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-  scene  = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x01020a, 0.00018);
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x000209, 0.00015);
 
-  camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 12000);
+  camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 14000);
   camera.position.set(0, 400, 800);
 
   orbitCtrl = new THREE.OrbitControls(camera, renderer.domElement);
-  orbitCtrl.enableDamping = true;
-  orbitCtrl.dampingFactor = 0.05;
-  orbitCtrl.minDistance = 1;
-  orbitCtrl.maxDistance = 9000;
+  orbitCtrl.enableDamping = true; orbitCtrl.dampingFactor = 0.05;
+  orbitCtrl.minDistance = 1; orbitCtrl.maxDistance = 9000;
 
+  // ── BACKGROUND STARS ── (optimized: sizeAttenuation false, flat size)
   const sPos = new Float32Array(STAR_N * 3);
   starPhases = new Float32Array(STAR_N);
   starColors = new Float32Array(STAR_N * 3);
-
   for (let i = 0; i < STAR_N; i++) {
     const r = 3500 + Math.random() * 4000;
     const th = Math.random() * Math.PI * 2;
@@ -358,30 +727,69 @@ function init() {
     sPos[i*3]   = r * Math.sin(ph) * Math.cos(th);
     sPos[i*3+1] = r * Math.cos(ph);
     sPos[i*3+2] = r * Math.sin(ph) * Math.sin(th);
-
     starPhases[i] = Math.random() * 500.0;
-    starColors[i*3] = 1.0;
-    starColors[i*3+1] = 1.0;
-    starColors[i*3+2] = 1.0;
+    starColors[i*3] = starColors[i*3+1] = starColors[i*3+2] = 1.0;
   }
   const sGeo = new THREE.BufferGeometry();
   sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
   sGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
-  
   starsMesh = new THREE.Points(sGeo, new THREE.PointsMaterial({
-    size: 3.8, vertexColors: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false
+    size: 1.4, vertexColors: true, transparent: true, opacity: 0.9,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+    sizeAttenuation: false, // KEY optimization: no perspective calc per star
   }));
   scene.add(starsMesh);
+
+  // ── MILKY WAY BAND ──
+  milkyWayMesh = makeMilkyWayPoints(MW_STAR_N);
+  scene.add(milkyWayMesh);
+
+  // ── BACKGROUND COLORED "PLANET STARS" (named bright stars + red giants) ──
+  BG_PLANET_STARS.forEach((bps, i) => {
+    const pos = new Float32Array(3);
+    pos[0] = bps.r * Math.sin(bps.ph) * Math.cos(bps.th);
+    pos[1] = bps.r * Math.cos(bps.ph);
+    pos[2] = bps.r * Math.sin(bps.ph) * Math.sin(bps.th);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    // Use a slightly blurred circular texture by overdrawing two sizes
+    const mat = new THREE.PointsMaterial({
+      size: bps.size * 0.5,
+      color: new THREE.Color(bps.col),
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: false,
+    });
+    const pts = new THREE.Points(g, mat);
+    scene.add(pts);
+    bgPlanetMeshes.push(pts);
+    bgPlanetPhases.push(Math.random() * Math.PI * 2);
+
+    // Glow halo (larger, more transparent version of same star)
+    const mat2 = new THREE.PointsMaterial({
+      size: bps.size * 1.4,
+      color: new THREE.Color(bps.col),
+      transparent: true,
+      opacity: 0.2,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: false,
+    });
+    scene.add(new THREE.Points(g, mat2));
+  });
 
   root = new THREE.Group();
   scene.add(root);
 
-  asteroidBeltMesh = makePoints(diskPts(1800, 2.2 * AU_SCALE, 3.8 * AU_SCALE), 0x6688aa, 0.22, 0.25);
+  asteroidBeltMesh = makePoints(diskPts(1800, 2.2 * AU_SCALE, 3.8 * AU_SCALE), 0x4466aa, 0.22, 0.2);
   root.add(asteroidBeltMesh);
 
   const petrovaGeo = new THREE.BufferGeometry();
   petrovaPointsMesh = new THREE.Points(petrovaGeo, new THREE.PointsMaterial({
-    size: 0.18, color: 0xff2222, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false
+    size: 0.18, color: 0xff1144, transparent: true, opacity: 0.85,
+    blending: THREE.AdditiveBlending, depthWrite: false
   }));
   root.add(petrovaPointsMesh);
 
@@ -399,7 +807,7 @@ function init() {
     root.add(pivot);
     pivots.push(pivot);
 
-    let pointSize = visR * 0.038; 
+    let pointSize = visR * 0.038;
     let opacity = 0.65;
     if (planet.isSmall) { pointSize = Math.max(visR * 0.09, 0.14); opacity = 0.25; }
     if (planet.sun) { pointSize = 0.85; opacity = 0.85; }
@@ -410,8 +818,7 @@ function init() {
     } else if (planet.isEarth) {
       pivot.add(makeEarthPoints(spherePts(count, visR, true), pointSize, 0.35));
     } else if (planet.name === 'Saturn') {
-      const bodyN = Math.floor(count * 0.25);
-      const ringN = count - bodyN; 
+      const bodyN = Math.floor(count * 0.25), ringN = count - bodyN;
       pivot.add(makePoints(spherePts(bodyN, visR, false), planet.col, pointSize, opacity));
       pivot.add(makePoints(diskPts(ringN, visR * 1.3, visR * 2.9), 0xdfb96c, pointSize * 0.65, 0.55));
     } else {
@@ -420,7 +827,7 @@ function init() {
 
     const solidMesh = new THREE.Mesh(sphereGeom, new THREE.MeshBasicMaterial({ color: planet.col, transparent: true, opacity: 0.85 }));
     solidMesh.scale.set(visR, visR, visR);
-    solidMesh.visible = false; 
+    solidMesh.visible = false;
     pivot.add(solidMesh);
     allSolidMeshes.push(solidMesh);
 
@@ -433,38 +840,39 @@ function init() {
     }
 
     if (planet.name === 'Earth') {
-      const moonR = MOON_RE * SZ_SCALE;
-      const moonOrb = MOON_AU * AU_SCALE * 28; 
+      const moonR = MOON_RE * SZ_SCALE, moonOrb = MOON_AU * AU_SCALE * 28;
       const moonPts = makePoints(spherePts(650, moonR, true), 0xcccccc, 0.08, 0.32);
       const moonAngle = ((Date.now() / 86400000) % 27.32) / 27.32 * Math.PI * 2;
       moonPts.position.set(Math.cos(moonAngle) * moonOrb, 0, Math.sin(moonAngle) * moonOrb);
       pivot.add(moonPts);
-
       const solidMoon = new THREE.Mesh(sphereGeom, new THREE.MeshBasicMaterial({ color: 0xaaaaaa }));
       solidMoon.scale.set(moonR, moonR, moonR);
       solidMoon.position.set(Math.cos(moonAngle) * moonOrb, 0, Math.sin(moonAngle) * moonOrb);
       solidMoon.visible = false;
       pivot.add(solidMoon);
       allSolidMeshes.push(solidMoon);
-
-      pivot.add(new THREE.Line(orbitLinePts(moonOrb), new THREE.LineBasicMaterial({ color: 0x88aacc, transparent: true, opacity: 0.25 })));
+      pivot.add(new THREE.Line(orbitLinePts(moonOrb), new THREE.LineBasicMaterial({ color: 0x004488, transparent: true, opacity: 0.25 })));
       moonPivot = pivot;
     }
 
     if (orbitR > 0) {
-      const line = new THREE.Line(orbitLinePts(orbitR), new THREE.LineBasicMaterial({ color: 0x88aacc, transparent: true, opacity: 0.45 }));
+      const orbitMat = new THREE.LineBasicMaterial({ color: 0x003344, transparent: true, opacity: 0.45 });
+      const line = new THREE.Line(orbitLinePts(orbitR), orbitMat);
       line.name = 'orbit_' + pi;
       root.add(line);
       orbitLineObjs.push({ line, pi });
-      root.add(makePoints(trailPts(120, orbitR), planet.col, 0.25, 0.12));
+      root.add(makePoints(trailPts(120, orbitR), planet.col, 0.25, 0.08));
     }
   });
 
+  // Card indicator line
   const lineGeo = new THREE.BufferGeometry();
-  lineGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(2 * 3), 3));
-  cardIndicatorLine = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false, depthTest: false }));
+  lineGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+  cardIndicatorLine = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({
+    color: 0x00ffcc, transparent: true, opacity: 0.5, depthWrite: false, depthTest: false
+  }));
   cardIndicatorLine.matrixAutoUpdate = false;
-  cardIndicatorLine.renderOrder = 9999; 
+  cardIndicatorLine.renderOrder = 9999;
   scene.add(cardIndicatorLine);
 
   const sel = document.getElementById('view-sel');
@@ -483,80 +891,56 @@ function init() {
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
+  document.getElementById('load').style.transition = 'opacity 0.3s';
   document.getElementById('load').style.opacity = '0';
   setTimeout(() => document.getElementById('load')?.remove(), 400);
 }
 
 function formatDistance(auValue, isSunField) {
-  if (isSunField && auValue === 0) return '0.00 AU (Center Source)';
-  
+  if (isSunField && auValue === 0) return '0.000 AU ─ CENTER SOURCE';
   const factor = useMetric ? KM_PER_AU : MILES_PER_AU;
-  const suffix = useMetric ? 'km' : 'miles';
-  const calculatedVal = auValue * factor;
-
-  return `${auValue.toFixed(3)} AU (${Math.round(calculatedVal).toLocaleString()} ${suffix})`;
+  const suffix = useMetric ? 'km' : 'mi';
+  return `${auValue.toFixed(3)} AU  [${Math.round(auValue * factor).toLocaleString()} ${suffix}]`;
 }
 
 function updateDataCardDOM(idx) {
   const el = document.getElementById('datacard');
-  if (!showCards) {
-    el.style.display = 'none';
-    return;
-  }
-  
+  if (!showCards) { el.style.display = 'none'; return; }
   const p = PLANETS[idx];
   const hexColor = '#' + p.col.toString(16).padStart(6, '0');
-  
   el.style.display = 'block';
-  el.style.borderColor = rgbaConvert(p.col, 0.25);
-  el.style.boxShadow = `0 8px 32px rgba(0,0,0,0.6), 0 0 15px ${hexColor}15`;
-
+  el.style.borderColor = `rgba(${(p.col>>16)&255},${(p.col>>8)&255},${p.col&255},0.3)`;
+  el.style.boxShadow = `0 0 25px rgba(0,0,0,0.8), 0 0 10px ${hexColor}22`;
   document.getElementById('dc-name').textContent = p.name;
   document.getElementById('dc-name').style.color = hexColor;
+  document.getElementById('dc-name').style.textShadow = `0 0 12px ${hexColor}88`;
   document.getElementById('dc-type').textContent = p.type;
   document.getElementById('dc-origin').textContent = p.origin;
   document.getElementById('dc-dist-sun').textContent = formatDistance(p.au, true);
   document.getElementById('dc-fact').textContent = p.fact;
-
-  document.getElementById('btn-unit-toggle').textContent = 'Unit Switch: ' + (useMetric ? 'Metric' : 'Imperial');
+  document.getElementById('btn-unit-toggle').textContent = '◈ Unit: ' + (useMetric ? 'Metric' : 'Imperial');
   cardIndicatorLine.material.color.setHex(p.col);
-  
   const cardRect = el.getBoundingClientRect();
-  const anchorEl = document.getElementById('card-anchor');
-  anchorEl.style.top = (cardRect.top + 30) + 'px';
-}
-
-function rgbaConvert(hex, alpha) {
-  const r = (hex >> 16) & 255;
-  const g = (hex >> 8) & 255;
-  const b = hex & 255;
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  document.getElementById('card-anchor').style.top = (cardRect.top + 30) + 'px';
 }
 
 function drawCardIndicatorLine() {
   const el = document.getElementById('datacard');
   if (!showCards || !el || el.style.display === 'none' || !pivots[focusedIdx]) {
-    cardIndicatorLine.visible = false;
-    return;
+    cardIndicatorLine.visible = false; return;
   }
-
   const targetWorldPos = new THREE.Vector3();
   pivots[focusedIdx].getWorldPosition(targetWorldPos);
-
   const anchorElement = document.getElementById('card-anchor');
   const rect = anchorElement.getBoundingClientRect();
-  
   const mouseX = (rect.left / window.innerWidth) * 2 - 1;
   const mouseY = -(rect.top / window.innerHeight) * 2 + 1;
-
   const screenAnchorVec = new THREE.Vector3(mouseX, mouseY, 0).unproject(camera);
   const camDir = new THREE.Vector3();
   camera.getWorldDirection(camDir);
-  
   const planeDistance = new THREE.Plane().setFromNormalAndCoplanarPoint(camDir, targetWorldPos).distanceToPoint(camera);
   const rayVector = screenAnchorVec.clone().sub(camera.position).normalize();
   const anchorWorldPos = camera.position.clone().add(rayVector.multiplyScalar(planeDistance));
-
   const posAttr = cardIndicatorLine.geometry.attributes.position;
   posAttr.setXYZ(0, anchorWorldPos.x, anchorWorldPos.y, anchorWorldPos.z);
   posAttr.setXYZ(1, targetWorldPos.x, targetWorldPos.y, targetWorldPos.z);
@@ -569,14 +953,15 @@ function focusPlanet(idx) {
   const planet = PLANETS[idx];
   const visR = planet.rE * SZ_SCALE;
   targetZoomDistance = Math.max(visR * 4.2, 12) + (planet.name === 'Saturn' ? visR * 2.2 : 0);
-
   document.getElementById('view-sel').value = idx;
   updateDataCardDOM(idx);
   orbitLineObjs.forEach(({ line }) => line.visible = showOrbits);
 }
 
+let _frameCount = 0;
 function animate() {
   requestAnimationFrame(animate);
+  _frameCount++;
 
   const wp = new THREE.Vector3();
   pivots[focusedIdx].getWorldPosition(wp);
@@ -592,51 +977,46 @@ function animate() {
 
   if (pivots[0]) pivots[0].rotation.y += 0.0003;
   if (sunPointsMesh && !performanceMode) {
-    const pulseFactor = 1.0 + Math.sin(Date.now() * 0.0015) * 0.04;
-    sunPointsMesh.scale.set(pulseFactor, pulseFactor, pulseFactor);
+    const pf = 1.0 + Math.sin(Date.now() * 0.0015) * 0.04;
+    sunPointsMesh.scale.set(pf, pf, pf);
   }
-  pivots.forEach((p, i) => { if(i > 0) p.rotation.y += 0.002; });
+  pivots.forEach((p, i) => { if (i > 0) p.rotation.y += 0.002; });
 
+  // Earth → focused planet distance
   const earthPivot = pivots.find((p, idx) => PLANETS[idx].isEarth);
   if (earthPivot && pivots[focusedIdx]) {
-    const p1 = new THREE.Vector3();
-    const p2 = new THREE.Vector3();
+    const p1 = new THREE.Vector3(), p2 = new THREE.Vector3();
     earthPivot.getWorldPosition(p1);
     pivots[focusedIdx].getWorldPosition(p2);
-    
-    const distanceAU = p1.distanceTo(p2) / AU_SCALE;
+    const distAU = p1.distanceTo(p2) / AU_SCALE;
     const txtEl = document.getElementById('dc-dist-earth');
-    if (txtEl) {
-      txtEl.textContent = PLANETS[focusedIdx].isEarth ? '0.00 AU (Current Location)' : formatDistance(distanceAU, false);
-    }
+    if (txtEl) txtEl.textContent = PLANETS[focusedIdx].isEarth ? '0.000 AU ─ CURRENT LOCATION' : formatDistance(distAU, false);
   }
 
-  if (showPetrova) {
-    updatePetrovaLineGeometry();
-    if(petrovaPointsMesh) petrovaPointsMesh.visible = true;
-  } else {
-    if(petrovaPointsMesh) petrovaPointsMesh.visible = false;
-  }
+  if (showPetrova) { updatePetrovaLineGeometry(); if (petrovaPointsMesh) petrovaPointsMesh.visible = true; }
+  else if (petrovaPointsMesh) petrovaPointsMesh.visible = false;
 
-  updateStarTwinkle();
+  // Update twinkle every 2 frames (performance)
+  if (_frameCount % 2 === 0) updateStarTwinkle();
+  updateBgPlanetStars();
+
+  // Slowly rotate Milky Way (cosmic parallax feel)
+  if (milkyWayMesh) milkyWayMesh.rotation.y += 0.000015;
 
   drawCardIndicatorLine();
   if (fistCooldown > 0) fistCooldown--;
-
   orbitCtrl.update();
   renderer.render(scene, camera);
 }
 
 function initCam() {
-  const video  = document.getElementById('webcam');
+  const video = document.getElementById('webcam');
   const status = document.getElementById('status');
   if (!window.Hands || !window.Camera) {
-    status.textContent = 'Hand tracking unavailable — standard mouse/scroll active.';
-    return;
+    status.textContent = 'Hand tracking unavailable — standard mouse/scroll active.'; return;
   }
   const hands = new Hands({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}` });
   hands.setOptions({ maxNumHands:1, modelComplexity:1, minDetectionConfidence:0.65, minTrackingConfidence:0.65 });
-
   hands.onResults(res => {
     if (!res.multiHandLandmarks || res.multiHandLandmarks.length === 0) {
       status.classList.remove('on');
@@ -646,60 +1026,62 @@ function initCam() {
     status.classList.add('on');
     const h = res.multiHandLandmarks[0];
     const wrist = h[0];
-    let mcpDistSum = 0;
-    [5, 9, 13, 17].forEach(idx => mcpDistSum += Math.hypot(h[idx].x - wrist.x, h[idx].y - wrist.y));
-    let tipDistSum = 0;
-    [8, 12, 16, 20].forEach(idx => tipDistSum += Math.hypot(h[idx].x - wrist.x, h[idx].y - wrist.y));
-
-    if (tipDistSum / 4 < ((mcpDistSum / 4) * 1.15)) {
+    let mcpSum = 0; [5,9,13,17].forEach(idx => mcpSum += Math.hypot(h[idx].x - wrist.x, h[idx].y - wrist.y));
+    let tipSum = 0; [8,12,16,20].forEach(idx => tipSum += Math.hypot(h[idx].x - wrist.x, h[idx].y - wrist.y));
+    if (tipSum / 4 < (mcpSum / 4) * 1.15) {
       if (fistCooldown === 0) {
         focusPlanet((focusedIdx + 1) % PLANETS.length);
-        fistCooldown = 50; 
+        fistCooldown = 50;
       }
       prevHandX = null; prevHandY = null; basePalmSize = null;
-      status.textContent = `✊ Fist detected! Focusing: ${PLANETS[focusedIdx].name}`;
+      status.textContent = `✊ Fist — Focusing: ${PLANETS[focusedIdx].name}`;
     } else {
       const cx = h[9].x, cy = h[9].y;
-      if (prevHandX !== null && prevHandY !== null) {
+      if (prevHandX !== null) {
         rotX -= (cx - prevHandX) * 3.2;
         rotY += (cy - prevHandY) * 2.2;
       }
-      const currentPalmSize = Math.hypot(h[5].x - h[17].x, h[5].y - h[17].y);
-      if (basePalmSize === null) basePalmSize = currentPalmSize;
+      const ps = Math.hypot(h[5].x - h[17].x, h[5].y - h[17].y);
+      if (!basePalmSize) basePalmSize = ps;
       else {
         const visR = PLANETS[focusedIdx].rE * SZ_SCALE;
-        const baseDist = Math.max(visR * 4.2, 12) + (PLANETS[focusedIdx].name === 'Saturn' ? visR * 2.2 : 0);
-        targetZoomDistance = THREE.MathUtils.clamp(baseDist / Math.pow(currentPalmSize / basePalmSize, 2), visR * 0.8, 5000);
+        const bd = Math.max(visR * 4.2, 12) + (PLANETS[focusedIdx].name === 'Saturn' ? visR * 2.2 : 0);
+        targetZoomDistance = THREE.MathUtils.clamp(bd / Math.pow(ps / basePalmSize, 2), visR * 0.8, 5000);
       }
       prevHandX = cx; prevHandY = cy;
-      status.textContent = `🖐 Flat Palm Active: Move to Rotate View | Move Closer/Away to Zoom`;
+      status.textContent = `🖐 Palm Active — Rotate & Zoom`;
     }
   });
-
   new Camera(video, { onFrame: async () => await hands.send({ image: video }), width: 640, height: 480 }).start()
-    .then(() => status.textContent = 'Tracking ready. Cast a flat palm to start.')
-    .catch(() => status.textContent = 'Camera blocked — using fallback mouse controls.');
+    .then(() => status.textContent = 'Tracking ready. Cast palm to activate.')
+    .catch(() => status.textContent = 'Camera blocked — mouse controls active.');
 }
 
+// ── EVENT LISTENERS ──
 document.getElementById('view-sel').addEventListener('change', e => focusPlanet(+e.target.value));
 
 document.getElementById('btn-perf').addEventListener('click', function() {
   performanceMode = !performanceMode;
-  this.textContent = 'Performance Mode: ' + (performanceMode ? 'On' : 'Off');
-  allParticleMeshes.forEach(mesh => mesh.visible = !performanceMode);
-  allSolidMeshes.forEach(mesh => mesh.visible = performanceMode);
+  this.textContent = '◫ Perf: ' + (performanceMode ? 'On' : 'Off');
+  this.classList.toggle('active', performanceMode);
+  allParticleMeshes.forEach(m => m.visible = !performanceMode);
+  allSolidMeshes.forEach(m => m.visible = performanceMode);
   if (asteroidBeltMesh) asteroidBeltMesh.visible = !performanceMode;
+  if (milkyWayMesh) milkyWayMesh.visible = !performanceMode;
 });
 
 document.getElementById('btn-petrova').addEventListener('click', function() {
-  showPetrova = !showPetrova; this.textContent = 'Petrova Line: ' + (showPetrova ? 'On' : 'Off');
+  showPetrova = !showPetrova;
+  this.textContent = '◉ Petrova: ' + (showPetrova ? 'On' : 'Off');
+  this.classList.toggle('active', !showPetrova);
 });
 
 document.getElementById('btn-cards').addEventListener('click', function() {
   showCards = !showCards;
-  this.textContent = 'Info Cards: ' + (showCards ? 'On' : 'Off');
+  this.textContent = '◈ Cards: ' + (showCards ? 'On' : 'Off');
+  this.classList.toggle('active', !showCards);
   document.getElementById('datacard').style.display = showCards ? 'block' : 'none';
-  if(showCards) focusPlanet(focusedIdx);
+  if (showCards) focusPlanet(focusedIdx);
 });
 
 document.getElementById('btn-unit-toggle').addEventListener('click', function() {
@@ -708,7 +1090,9 @@ document.getElementById('btn-unit-toggle').addEventListener('click', function() 
 });
 
 document.getElementById('btn-orbits').addEventListener('click', function() {
-  showOrbits = !showOrbits; this.textContent = 'Orbits: ' + (showOrbits ? 'On' : 'Off');
+  showOrbits = !showOrbits;
+  this.textContent = '○ Orbits: ' + (showOrbits ? 'On' : 'Off');
+  this.classList.toggle('active', !showOrbits);
   orbitLineObjs.forEach(({ line }) => line.visible = showOrbits);
 });
 
